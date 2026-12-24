@@ -1,69 +1,163 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useState, useMemo } from 'react';
+import { v3 } from '@/lib/math3d';
+import {
+  DEFAULT_VEHICLE,
+  Hardpoints,
+  solveByWheelTravelMm,
+  VehicleParams,
+} from '@/lib/solver';
+import { solveDualWheelRoll, sweepSuspension } from '@/lib/rollSolver';
+import SuspensionViewer from '@/components/SuspensionViewer';
+import GeoCharts from '@/components/GeoCharts';
+import SidebarPanel, { PresetItem } from '@/components/SidebarPanel';
+
+const INITIAL_PRESETS: Record<string, PresetItem> = {
+  sportscar: {
+    label: 'FRスポーツカー標準',
+    points: {
+      L_F: v3(180, 320, 180),
+      L_R: v3(-180, 320, 175),
+      LBJ: v3(0, 680, 165),
+      U_F: v3(140, 420, 460),
+      U_R: v3(-140, 420, 455),
+      UBJ: v3(-25, 630, 460),
+      TR_In: v3(-120, 310, 220),
+      TR_Out: v3(-135, 660, 215),
+      WC: v3(0, 740, 310),
+      D_Lower: v3(-20, 560, 180),
+      D_Upper: v3(-35, 430, 560),
+    },
+  },
+  formula: {
+    label: 'フォーミュラ風',
+    points: {
+      L_F: v3(200, 220, 130),
+      L_R: v3(-200, 220, 130),
+      LBJ: v3(0, 640, 135),
+      U_F: v3(160, 280, 370),
+      U_R: v3(-160, 280, 365),
+      UBJ: v3(-30, 595, 385),
+      TR_In: v3(-110, 230, 165),
+      TR_Out: v3(-125, 625, 165),
+      WC: v3(0, 700, 270),
+      D_Lower: v3(-15, 550, 145),
+      D_Upper: v3(-25, 290, 440),
+    },
+  },
+  lowdown: {
+    label: 'ローダウン車高',
+    points: {
+      L_F: v3(180, 320, 135),
+      L_R: v3(-180, 320, 130),
+      LBJ: v3(0, 680, 165),
+      U_F: v3(140, 420, 415),
+      U_R: v3(-140, 420, 410),
+      UBJ: v3(-25, 630, 460),
+      TR_In: v3(-120, 310, 175),
+      TR_Out: v3(-135, 660, 215),
+      WC: v3(0, 740, 310),
+      D_Lower: v3(-20, 560, 165),
+      D_Upper: v3(-35, 430, 515),
+    },
+  },
+};
+
+export default function SuspensionGeoApp() {
+  const [mode, setMode] = useState<'single' | 'dual'>('single');
+  const [presets, setPresets] = useState<Record<string, PresetItem>>(INITIAL_PRESETS);
+  const [selectedPresetKey, setSelectedPresetKey] = useState<string>('sportscar');
+  const [hardpoints, setHardpoints] = useState<Hardpoints>(INITIAL_PRESETS.sportscar.points);
+  const [vehicle, setVehicle] = useState<VehicleParams>(DEFAULT_VEHICLE);
+  const [targetTravelMm, setTargetTravelMm] = useState<number>(0);
+  const [rollDeg, setRollDeg] = useState<number>(0);
+  const [heaveMm, setHeaveMm] = useState<number>(0);
+  const [rackStrokeY, setRackStrokeY] = useState<number>(0);
+
+  const handleSelectPreset = (key: string) => {
+    setPresets((prev) => ({
+      ...prev,
+      [selectedPresetKey]: { ...prev[selectedPresetKey], points: hardpoints },
+    }));
+    setSelectedPresetKey(key);
+    setHardpoints(presets[key].points);
+    setTargetTravelMm(0);
+    setRollDeg(0);
+    setHeaveMm(0);
+    setRackStrokeY(0);
+  };
+
+  const handleRenamePreset = (key: string, newLabel: string) => {
+    setPresets((prev) => ({
+      ...prev,
+      [key]: { ...prev[key], label: newLabel },
+    }));
+  };
+
+  const singleResult = useMemo(() => {
+    return solveByWheelTravelMm(hardpoints, targetTravelMm, rackStrokeY, vehicle);
+  }, [hardpoints, targetTravelMm, rackStrokeY, vehicle]);
+
+  const dualResult = useMemo(() => {
+    return solveDualWheelRoll(hardpoints, rollDeg, heaveMm, rackStrokeY, vehicle);
+  }, [hardpoints, rollDeg, heaveMm, rackStrokeY, vehicle]);
+
+  const sweepData = useMemo(() => {
+    return sweepSuspension(hardpoints, rackStrokeY, vehicle, -12, 12, 49);
+  }, [hardpoints, rackStrokeY, vehicle]);
+
+  const activeTravelZ =
+    mode === 'dual' && dualResult
+      ? dualResult.left.wheelTravelZ
+      : singleResult
+      ? singleResult.wheelTravelZ
+      : 0;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex h-screen w-screen bg-zinc-950 text-zinc-100 overflow-hidden font-sans">
+      <SidebarPanel
+        mode={mode}
+        setMode={setMode}
+        presets={presets}
+        selectedPresetKey={selectedPresetKey}
+        onSelectPreset={handleSelectPreset}
+        onRenamePreset={handleRenamePreset}
+        hardpoints={hardpoints}
+        setHardpoints={setHardpoints}
+        vehicle={vehicle}
+        setVehicle={setVehicle}
+        targetTravelMm={targetTravelMm}
+        setTargetTravelMm={setTargetTravelMm}
+        rollDeg={rollDeg}
+        setRollDeg={setRollDeg}
+        heaveMm={heaveMm}
+        setHeaveMm={setHeaveMm}
+        rackStrokeY={rackStrokeY}
+        setRackStrokeY={setRackStrokeY}
+        singleResult={singleResult}
+        dualResult={dualResult}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <main className="flex-1 relative min-h-0">
+          <div className="absolute top-3 left-3 z-10 bg-zinc-900/80 backdrop-blur px-3 py-1.5 rounded border border-zinc-800 text-xs text-zinc-300 pointer-events-none">
+            左ドラッグ: 回転 / 右ドラッグ: 平行移動 / ホイール: ズーム
+          </div>
+          <SuspensionViewer
+            mode={mode}
+            leftPts={singleResult ? singleResult.points : hardpoints}
+            singleResult={singleResult}
+            dualResult={dualResult}
+          />
+        </main>
+
+        <GeoCharts
+          sweepData={sweepData}
+          currentTravelZ={activeTravelZ}
+          rollDeg={mode === 'dual' ? rollDeg : 0}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
