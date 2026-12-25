@@ -108,52 +108,60 @@ export default function GeoCharts({
   const groundCambers = sweepData.map((d) => d.camberDeg + rollDeg);
 
   return (
-    <div className="grid grid-cols-4 gap-2 h-52 bg-zinc-900/95 border-t border-zinc-800 p-2">
-      <ChartBox
-        title="左輪 キャンバー (deg)"
-        xData={travels}
-        yData={bodyCambers}
-        color="#10b981"
-        name1="対ボディ"
-        yData2={showGroundCamber ? groundCambers : undefined}
-        color2="#fbbf24"
-        name2="対地"
-        currentX={currentTravelZ}
-        headerAction={
-          <button
-            onClick={() => setShowGroundCamber((prev) => !prev)}
-            className={`px-1.5 py-0.5 text-[10px] rounded border transition ${
-              showGroundCamber
-                ? 'bg-amber-500/20 border-amber-400/70 text-amber-300'
-                : 'bg-zinc-900/90 border-zinc-700 text-zinc-400 hover:text-zinc-200'
-            }`}
-            title="対地キャンバー破線の表示切替"
-          >
-            対地: {showGroundCamber ? 'ON' : 'OFF'}
-          </button>
-        }
-      />
-      <ChartBox
-        title="左輪 バンプステア (deg)"
-        xData={travels}
-        yData={sweepData.map((d) => d.toeDeg)}
-        color="#38bdf8"
-        currentX={currentTravelZ}
-      />
-      <ChartBox
-        title="左輪 ロールセンター Z (mm)"
-        xData={travels}
-        yData={sweepData.map((d) => d.rollCenterZ)}
-        color="#f59e0b"
-        currentX={currentTravelZ}
-      />
-      <ChartBox
-        title="左輪 レバー比 MR"
-        xData={travels}
-        yData={sweepData.map((d) => d.motionRatio)}
-        color="#e879f9"
-        currentX={currentTravelZ}
-      />
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-2 h-auto md:h-52 bg-zinc-900/95 border-t border-zinc-800 p-2">
+      <div className="h-64 md:h-full">
+        <ChartBox
+          title="左輪 キャンバー (deg)"
+          xData={travels}
+          yData={bodyCambers}
+          color="#10b981"
+          name1="対ボディ"
+          yData2={showGroundCamber ? groundCambers : undefined}
+          color2="#fbbf24"
+          name2="対地"
+          currentX={currentTravelZ}
+          headerAction={
+            <button
+              onClick={() => setShowGroundCamber((prev) => !prev)}
+              className={`px-1.5 py-0.5 text-[10px] rounded border transition ${
+                showGroundCamber
+                  ? 'bg-amber-500/20 border-amber-400/70 text-amber-300'
+                  : 'bg-zinc-900/90 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+              }`}
+              title="対地キャンバー破線の表示切替"
+            >
+              対地: {showGroundCamber ? 'ON' : 'OFF'}
+            </button>
+          }
+        />
+      </div>
+      <div className="h-64 md:h-full">
+        <ChartBox
+          title="左輪 バンプステア (deg)"
+          xData={travels}
+          yData={sweepData.map((d) => d.toeDeg)}
+          color="#38bdf8"
+          currentX={currentTravelZ}
+        />
+      </div>
+      <div className="h-64 md:h-full">
+        <ChartBox
+          title="左輪 ロールセンター Z (mm)"
+          xData={travels}
+          yData={sweepData.map((d) => d.rollCenterZ)}
+          color="#f59e0b"
+          currentX={currentTravelZ}
+        />
+      </div>
+      <div className="h-64 md:h-full">
+        <ChartBox
+          title="左輪 レバー比 MR"
+          xData={travels}
+          yData={sweepData.map((d) => d.motionRatio)}
+          color="#e879f9"
+          currentX={currentTravelZ}
+        />
+      </div>
     </div>
   );
 }

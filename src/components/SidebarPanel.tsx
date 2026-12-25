@@ -54,7 +54,7 @@ export default function SidebarPanel(props: SidebarPanelProps) {
   };
 
   return (
-    <aside className="w-96 flex-shrink-0 border-r border-zinc-800 bg-zinc-900/90 flex flex-col overflow-y-auto p-4 gap-3.5">
+    <aside className="w-full md:w-96 flex-shrink-0 border-r border-zinc-800 bg-zinc-900/90 flex flex-col overflow-y-auto p-4 gap-3.5 pb-20 md:pb-4">
       <div>
         <h1 className="text-lg font-bold tracking-tight text-white">3D Double Wishbone Pro</h1>
         <p className="text-xs text-zinc-400">ISO座標系 (X:前+, Y:左+, Z:上+ / mm)</p>

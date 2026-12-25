@@ -65,6 +65,7 @@ const INITIAL_PRESETS: Record<string, PresetItem> = {
 };
 
 export default function SuspensionGeoApp() {
+  const [mobileTab, setMobileTab] = useState<'viewer' | 'sidebar' | 'charts'>('viewer');
   const [mode, setMode] = useState<'single' | 'dual'>('single');
   const [presets, setPresets] = useState<Record<string, PresetItem>>(INITIAL_PRESETS);
   const [selectedPresetKey, setSelectedPresetKey] = useState<string>('sportscar');
